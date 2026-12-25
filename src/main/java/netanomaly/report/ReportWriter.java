@@ -26,7 +26,15 @@ public final class ReportWriter {
         Files.writeString(file, sb.toString());
     }
 
-    private static String csv(String s) { return "\"" + s.replace("\"", "\"\"") + "\""; }
+    /**
+     * Quotes a CSV field. Values such as DNS names come from captured traffic, so an attacker can
+     * choose them. A leading = + - @ would run as a formula in Excel; a ' in front keeps it as text.
+     * A lone "-" just means "no value", so it is left alone.
+     */
+    private static String csv(String s) {
+        if (s.length() > 1 && "=+-@\t\r".indexOf(s.charAt(0)) >= 0) s = "'" + s;
+        return "\"" + s.replace("\"", "\"\"") + "\"";
+    }
 
     private static String esc(String s) {
         return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
